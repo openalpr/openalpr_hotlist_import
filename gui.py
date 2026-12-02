@@ -12,6 +12,7 @@ from PySide2.QtCore import QTime, Qt, QPoint
 from PySide2.QtWidgets import QApplication, QWidget, QFileDialog, QLabel, QToolTip
 
 import gui_settings
+from print_alert_lists import advanced_config_lines
 
 from ui.ui_main import Ui_OpenALPRHotListImporter
 import ui.ui_resources
@@ -236,6 +237,9 @@ class OpenALPRHotListImporterApp(QWidget):
             "log_archives: 5",
             "log_max_size_mb: 100",
         ]
+        if os.path.isfile(gui_settings.CONFIG_FILE):
+            with open(gui_settings.CONFIG_FILE, 'r') as stream:
+                lines.extend(advanced_config_lines(yaml.safe_load(stream)))
         state_import = self.ui.txtStateImport.text().strip()
         if state_import:
             lines.append('state_import:')

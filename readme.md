@@ -75,6 +75,41 @@ company_id: yourcompanyid
 api_key: your api key
 ```
 
+#### Security Settings
+
+```
+# The API key is sent in the Authorization header. Set this to true only for a
+# web server too old to accept the header; the key then travels in the URL,
+# where proxies and web server access logs record it.
+
+api_key_in_url: false
+
+# The web server's TLS certificate is verified by default. For an on-premise
+# server with a certificate signed by your own CA, point ca_bundle at the CA file.
+# As a last resort, verify_ssl: false turns verification off.
+
+verify_ssl: true
+ca_bundle: /path/to/ca.pem
+
+# The staged source file, the converted CSV and any downloaded hotlist are
+# deleted when a run ends, whether it succeeded or failed. Set this to true to
+# keep them, for example to inspect the CSV after a run with --skip_upload.
+
+keep_temp_files: false
+```
+
+**Protecting the config file.** The config file holds the API key in plain text.
+Restrict it to the account that runs the import: on Linux, `chmod 600` and owned
+by that user; on Windows, remove every other user from the file's permissions.
+Use an API key that belongs to a dedicated integration user, not a person, so it
+can be replaced without affecting anyone's login. Passwords and keys are removed
+from the log file and from failure e-mails.
+
+Until a run finishes, the hotlist exists in plain text at `temp_dat_file` and
+`temp_csv_file`. Point both at a folder only that account can read, on an
+encrypted volume.
+
+
 ### Source List Settings
 ```
 # The name of the parser that should be applied. See `factory.py` for a full list of supported
