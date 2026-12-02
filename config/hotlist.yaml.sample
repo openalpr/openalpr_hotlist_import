@@ -5,6 +5,20 @@ server_base_url: http://localhost:9001
 
 company_id: yourcompanyid
 
+# The API key is sent in the Authorization header. Set api_key_in_url to true
+# only for a web server too old to accept the header.
+# api_key: your api key
+# api_key_in_url: false
+
+# The web server's TLS certificate is verified. For a certificate signed by your
+# own CA, set ca_bundle to the CA file. verify_ssl: false turns checking off.
+# ca_bundle: /etc/ssl/certs/my-ca.pem
+# verify_ssl: true
+
+# temp_dat_file and temp_csv_file hold the hotlist in plain text during a run and
+# are deleted when it ends. Set keep_temp_files to true to keep them.
+# keep_temp_files: false
+
 hotlist_parser: ca_doj_clew
 
 temp_dat_file: /tmp/hotlistimport.dat

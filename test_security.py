@@ -16,7 +16,8 @@ import yaml
 
 import hotlistimport
 import print_alert_lists
-from print_alert_lists import AlertListManager, advanced_config_lines, auth_request_args, redact, tls_verify
+from print_alert_lists import (AlertListManager, advanced_config_lines, auth_request_args, redact,
+                               redacted_config, tls_verify)
 
 API_KEY = 'a1234b5789c1234d5678a1234b5789c1234d5678'
 SMTP_PASSWORD = 'smtp-s3cret-value'
@@ -103,6 +104,13 @@ class RedactionTest(unittest.TestCase):
         self.assertNotIn(SMTP_PASSWORD, text)
         self.assertNotIn('co-9f3', text)
 
+    def test_ac4_proxy_password_is_redacted(self):
+        conf = {'proxy_host': 'http://svc:pr0xy-pass@10.0.0.5:8080'}
+        self.assertEqual(redact('Using proxy http://svc:pr0xy-pass@10.0.0.5:8080', conf),
+                         'Using proxy http://svc:<redacted>@10.0.0.5:8080')
+        self.assertEqual(redacted_config(conf)['proxy_host'], 'http://svc:<redacted>@10.0.0.5:8080')
+        self.assertEqual(redact('10.0.0.5:8080', {'proxy_host': '10.0.0.5:8080'}), '10.0.0.5:8080')
+
     def test_empty_secret_does_not_blank_the_text(self):
         self.assertEqual(redact('nothing to hide', {'api_key': '', 'smtp_password': None}), 'nothing to hide')
 
@@ -116,6 +124,10 @@ class AdvancedConfigTest(unittest.TestCase):
 
     def test_no_existing_config(self):
         self.assertEqual(advanced_config_lines(None), [])
+
+    def test_non_mapping_config_is_ignored(self):
+        self.assertEqual(advanced_config_lines('just a string'), [])
+        self.assertEqual(advanced_config_lines(['verify_ssl']), [])
 
 
 class ImportRunTest(unittest.TestCase):

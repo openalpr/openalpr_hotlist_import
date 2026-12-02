@@ -24,7 +24,20 @@ def secret_values(conf_data):
         value = conf_data.get(key)
         if value is not None and str(value).strip() != '':
             values.add(str(value))
+    proxy_password = _proxy_password(conf_data.get('proxy_host'))
+    if proxy_password:
+        values.add(proxy_password)
     return sorted(values, key=len, reverse=True)
+
+
+def _proxy_password(proxy_host):
+    """Password from a proxy_host written as [scheme://]user:password@host:port, if any"""
+    if not proxy_host or '@' not in str(proxy_host):
+        return None
+    userinfo = str(proxy_host).rsplit('@', 1)[0].split('://')[-1]
+    if ':' not in userinfo:
+        return None
+    return userinfo.split(':', 1)[1] or None
 
 
 def redact(text, conf_data):
@@ -41,6 +54,8 @@ def redacted_config(conf_data):
     for key in SECRET_KEYS:
         if safe.get(key) is not None and str(safe[key]).strip() != '':
             safe[key] = REDACTED
+    if safe.get('proxy_host'):
+        safe['proxy_host'] = redact(safe['proxy_host'], conf_data)
     return safe
 
 
@@ -86,7 +101,7 @@ def advanced_config_lines(existing_conf):
     """YAML lines that preserve the advanced settings of an existing config"""
     lines = []
     for key in ADVANCED_KEYS:
-        if existing_conf and key in existing_conf and existing_conf[key] is not None:
+        if isinstance(existing_conf, dict) and existing_conf.get(key) is not None:
             value = existing_conf[key]
             if isinstance(value, bool):
                 value = 'true' if value else 'false'
@@ -123,7 +138,7 @@ class AlertListManager:
 
         if conf_data.get('proxy_host'):
             proxy_host = conf_data['proxy_host']
-            print("Using proxy {}".format(proxy_host))
+            print("Using proxy {}".format(redact(proxy_host, conf_data)))
             self.proxies = {
                 'http': proxy_host,
                 'https': proxy_host
